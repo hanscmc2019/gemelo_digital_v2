@@ -1,0 +1,51 @@
+[
+  {
+    "title": "PRINCIPAL"
+  },
+  {
+    "title": "Dashboard",
+    "file": "index",
+    "icon": "pe-7s-graph1"
+  },
+  {
+    "title": "Monitoreo",
+    "list": [
+      {
+        "title": "Métricas",
+        "file": "metrics",
+        "small": "Estado del sistema",
+        "icon": "pe-7s-graph1"
+      },
+      {
+        "title": "Uso",
+        "file": "usage",
+        "small": "Recursos"
+      },
+      {
+        "title": "Actividad",
+        "file": "activity",
+        "small": "Logs"
+      }
+    ]
+  },
+  {
+    "title": "ELEMENTOS UI"
+  },
+  {
+    "title": "Componentes",
+    "list": [
+      {
+        "title": "Paneles",
+        "file": "panels"
+      },
+      {
+        "title": "Iconos",
+        "file": "icons"
+      },
+      {
+        "title": "Botones",
+        "file": "buttons"
+      }
+    ]
+  }
+]

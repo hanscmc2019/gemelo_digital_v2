@@ -1,0 +1,25 @@
+<style>
+    /* Maximizamos el espacio disponible eliminando paddings del contenedor de la plantilla */
+    .content {
+        padding: 0 !important;
+    }
+    .content > .container-fluid {
+        padding: 0 !important;
+    }
+    /* Ocultamos la fila vacía que viene en main.html arriba de {content} */
+    .content > .container-fluid > .row:first-child {
+        display: none;
+    }
+    /* Aseguramos que el wrapper del iframe ocupe el alto de la pantalla menos el header */
+    .iframe-wrapper {
+        width: 100%;
+        height: calc(100vh - 60px); /* 60px es el alto del navbar */
+        overflow: hidden;
+    }
+</style>
+
+<div class="iframe-wrapper">
+    <iframe src="/pages/three_objects/planta.html" 
+            style="width: 100%; height: 100%; border: none; display: block;"
+            title="Gemelo Digital - Vista 3D"></iframe>
+</div>

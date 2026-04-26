@@ -1,0 +1,18 @@
+services:
+  web:
+    image: trafex/php-nginx:latest
+    container_name: plantilla_web
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./nginx-proxy/public:/var/www/html:ro
+      - ./nginx-proxy/conf.d:/etc/nginx/conf.d:ro
+    networks:
+      default:
+        aliases:
+          - pages
+    restart: unless-stopped
+
+networks:
+  default:
+    name: plantilla_network

@@ -1,0 +1,14 @@
+# Entornos virtuales
+venv/
+.env/
+*.env
+
+# Archivos de logs
+logs/
+*.log
+
+# Configuración local
+*.sqlite3
+.DS_Store
+.idea/
+.vscode/

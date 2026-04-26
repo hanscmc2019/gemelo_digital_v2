@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gemelo Digital - Componentes 3D</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+    }
+}
+</script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls }                        from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer }                         from 'three/addons/renderers/CSS2DRenderer.js';
+
+        import { createIndustrialMotor } from './motor.js';
+        import { createIndustrialTank }  from './tanque.js';
+        import { createRecipiente }      from './recipiente.js';
+
+        // ============================
+        // ESCENA BASE
+        // ============================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
+        scene.fog = new THREE.FogExp2(0x000000, 0.006);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(20, 12, 28);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        // CSS2DRenderer — necesario para que los CSS2DObject sean visibles
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top      = '0px';
+        labelRenderer.domElement.style.left     = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        // ============================
+        // ILUMINACIÓN
+        // ============================
+        scene.add(new THREE.AmbientLight(0x404060, 0.7));
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        mainLight.position.set(10, 15, 10);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+
+        const fillLight = new THREE.DirectionalLight(0x8080ff, 0.4);
+        fillLight.position.set(-8, 6, -8);
+        scene.add(fillLight);
+
+        // ============================
+        // GRID
+        // ============================
+        const grid = new THREE.GridHelper(60, 60);
+        scene.add(grid);
+
+        // ============================
+        // MOTORES
+        // ============================
+        const m1 = createIndustrialMotor({ id: 'MOT-01', position: { x: -18, y: 0, z: 0 },  rpm: 1450, v: 380, a: 12.4 });
+        const m2 = createIndustrialMotor({ id: 'MOT-02', position: { x: -12, y: 0, z: 0 },  rpm:  960, v: 220, a:  8.1, scale: 0.8 });
+        const m3 = createIndustrialMotor({ id: 'MOT-03', position: { x: -18, y: 0, z: -6 }, rpm: 1750, v: 380, a: 15.0, rotation: { x: 0, y: Math.PI / 2, z: 0 } });
+        scene.add(m1.group);
+        scene.add(m2.group);
+        scene.add(m3.group);
+        window.m1 = m1; window.m2 = m2; window.m3 = m3;
+
+        // ============================
+        // TANQUES
+        // ============================
+        const t1 = createIndustrialTank({ id: 'TNK-01', position: { x: 0,  y: 0, z: 0 },  temp: 65.3, pres: 2.10 });
+        const t2 = createIndustrialTank({ id: 'TNK-02', position: { x: 8,  y: 0, z: 0 },  temp: 48.7, pres: 1.45, scale: 0.75 });
+        const t3 = createIndustrialTank({ id: 'TNK-03', position: { x: -8, y: 0, z: -4 }, temp: 82.0, pres: 3.80, scale: 1.1 });
+        scene.add(t1.group);
+        scene.add(t2.group);
+        scene.add(t3.group);
+        window.t1 = t1; window.t2 = t2; window.t3 = t3;
+
+        // ============================
+        // RECIPIENTES
+        // createRecipiente devuelve { group, update({ color, level }) }
+        // ============================
+        const r1 = createRecipiente({ id: 'TK-01', position: { x: 18, y: 0, z: 0 }, color: 0x1a9fff, level: 0.75, temp: 42.5 });
+        const r2 = createRecipiente({ id: 'TK-02', position: { x: 22, y: 0, z: 0 }, color: 0xff5722, level: 0.40, temp: 78.1 });
+        const r3 = createRecipiente({ id: 'TK-03', position: { x: 18, y: 0, z: -5 }, color: 0x4caf50, level: 0.90, temp: 21.0 });
+        scene.add(r1.group);
+        scene.add(r2.group);
+        scene.add(r3.group);
+
+        // Exponer en window para actualizar desde consola o desde otros scripts
+        window.r1 = r1;
+        window.r2 = r2;
+        window.r3 = r3;
+
+        // ============================
+        // LOOP
+        // ============================
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+
+        // ============================
+        // RESIZE
+        // ============================
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+    </script>
+
+</body>
+
+</html>
